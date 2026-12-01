@@ -320,6 +320,71 @@ export function makeExhibits(T, scene, projects) {
     }
     const coach=railPoint(9);pumpkin(p,coach[0],coach[1]+.035,coach[2],.26);
   }
+  function market(p) {
+    const green=0x729882, shade=0x426f65, glass=0x91cbb5, amber=0xf9c077;
+    p.box(0,.15,.08,3.85,.28,2.98,0xc5ba8a);
+    p.box(0,.33,.04,3.67,.12,2.83,ivory);
+    p.box(0,1.20,-.49,3.50,1.72,1.68,green);
+    p.box(0,1.35,.37,3.24,1.42,.08,glass);
+    p.box(0,1.10,.44,.82,1.53,.10,shade);
+    p.box(0,1.08,.497,.66,1.42,.023,0xaad6bc);
+    p.box(.14,1.01,.523,.033,.22,.035,ivory);
+    for (const x of [-1.66,-.93,.93,1.66]) {
+      p.box(x,1.32,.48,.075,1.48,.09,ivory);
+    }
+    p.box(0,.65,.48,3.28,.07,.09,ivory);
+    p.box(0,2.16,-.38,3.81,.14,1.96,shade);
+    p.box(0,2.26,-.38,3.69,.11,1.83,0x98b69a);
+    for (let segment=0; segment<10; segment++) {
+      const x=(segment-4.5)*.36;
+      const color=segment%2 ? ivory : green;
+      p.box(x,1.96,.84,.362,.095,.88,color,.14);
+      p.box(x,1.86,1.26,.362,.19,.055,color);
+    }
+    p.box(0,2.51,-.07,1.84,.39,.13,shade);
+    p.box(0,2.51,.005,1.65,.26,.026,ivory);
+    p.box(-.47,2.51,.035,.23,.14,.027,amber,0,0,.12);
+    for (const x of [-.10,.23,.54]) p.box(x,2.50,.035,.19,.047,.027,green);
+    for (const x of [-1.14,1.16]) {
+      p.box(x,.49,.93,.43,.22,.38,wood);
+      p.box(x,.64,.93,.39,.10,.34,cream);
+      for (const z of [.83,1.00]) p.ball(x,.71,z,.086,.074,.085,z>.9 ? amber : 0xe78961,true);
+    }
+    p.box(0,.394,1.21,.94,.07,.53,0xb48a61);
+    p.box(.96,2.40,-.47,.46,.14,.50,cream);
+    p.box(.96,2.52,-.47,.29,.16,.33,0x7ea393);
+  }
+
+  function snack(p) {
+    const biscuit=0xcb8951, wafer=0xeeae5f, icing=0xe69187, cocoa=0x69443d;
+    footstone(p,0,0,1.78);
+    for (const [x,y,z,width,accent] of [
+      [-.81,.44,.56,1.42,0xeaa151],
+      [.02,1.03,.33,1.50,0xe7b156],
+      [.76,1.69,.07,1.58,icing],
+      [.44,2.44,-.62,1.58,0xf1b976]
+    ]) {
+      p.box(x,y/2+.045,z,.34,y-.15,.32,wood,0,.12);
+      p.box(x,y,z,width,.26,.92,biscuit,0,.045);
+      p.box(x,y+.074,z,width+.025,.075,.945,cream,0,.045);
+      p.box(x,y+.155,z,width,.102,.92,accent,0,.045);
+      for (const dx of [-.35,.0,.35]) {
+        for (const dz of [-.235,0,.235]) {
+          p.box(x+dx,y+.217,z+dz,.056,.016,.057,0xa96343,0,.045);
+        }
+      }
+    }
+    p.rod([-.65,.29,-.48],[-.65,1.75,-.48],.12,wood);
+    p.box(-.65,2.02,-.48,.87,1.11,.36,icing,0,0,-.16);
+    p.ball(-.74,2.55,-.48,.44,.25,.18,icing);
+    p.box(-.70,2.23,-.275,.75,.26,.023,cocoa,0,0,-.16);
+    for (const [x,z] of [[1.28,.89],[-1.43,.19],[-.09,1.18]]) {
+      p.ball(x,.32,z,.29,.24,.28,0xeab76e,true);
+      p.ball(x,.54,z,.18,.15,.18,cream,true);
+    }
+    p.rod([.59,2.58,-.72],[.59,3.38,-.72],.025,wood);
+    p.tri([.59,3.38,-.72],[.59,3.09,-.72],[1.04,3.25,-.72],0xce695b);
+  }
   function travelVan() {
     const p=new Parts(), red=0xdf6440, tire=0x343e41,glass=0x679ba1;
     p.box(0,.28,0,1.00,.17,1.60,0x544c42);
@@ -351,13 +416,14 @@ export function makeExhibits(T, scene, projects) {
     for(const s of [-1,1])p.box(.06+s*.20,1.236,-.21,.048,.20,.50,cream,0,-.05);
     const car=new T.Group();car.name='放映岛旅行车';car.add(p.mesh('旅行车与行李架'));return car;
   }
-  const build={moon,palace1:p=>palace(p,false),palace2:p=>palace(p,true),tower,haunt};
-  const turns={moon:-.32,palace1:.20,palace2:-.40,tower:-.30,haunt:.24};
+  const build={moon,palace1:p=>palace(p,false),palace2:p=>palace(p,true),tower,haunt,market,snack};
+  const turns={moon:-.32,palace1:.20,palace2:-.40,tower:-.30,haunt:.24,market:.20,snack:-.24};
   for (const project of projects) {
     if (!build[project.id]) continue;
     const p=new Parts();build[project.id](p);
     const group=new T.Group();
     group.position.set(project.position[0],0,project.position[1]);group.rotation.y=turns[project.id];
+    group.scale.setScalar(project.scale??1);
     group.name=project.id;group.userData.projectId=project.id;
     const mesh=p.mesh(project.id+'-miniature');mesh.userData.projectId=project.id;
     group.add(mesh);scene.add(group);

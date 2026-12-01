@@ -1,5 +1,5 @@
 // Low-poly island relief and hand-drawn coastal details share a few geometry batches.
-export function makeTerrain(T, scene) {
+export function makeTerrain(T, scene, projects, [hubX,hubZ]=[0,1.4]) {
   const world = new T.Group();
   world.name = 'Archipelago and harbour';
   scene.add(world);
@@ -99,15 +99,23 @@ export function makeTerrain(T, scene) {
     }
   }
 
-  const islands = [
-    {id:'hub',x:0,z:1.4,rx:4.6,rz:3.9,angle:.10,seed:.4,grass:'#b9c682',lip:'#a6b975',road:'#e8ca92'},
-    {id:'moon',x:-11,z:-5,rx:4.95,rz:3.95,angle:-.16,seed:2.3,grass:'#c6c6ad',lip:'#a7ac9d',road:'#e1cfac'},
-    {id:'palace1',x:0,z:-12,rx:5.0,rz:3.8,angle:.08,seed:3.8,grass:'#abc184',lip:'#8ca97a',road:'#ead2a3'},
-    {id:'palace2',x:11,z:-5,rx:4.9,rz:4.05,angle:.19,seed:4.9,grass:'#abc18b',lip:'#96ae7f',road:'#ebcfa4'},
-    {id:'tower',x:-8,z:8,rx:5.05,rz:3.9,angle:-.08,seed:1.2,grass:'#d1c589',lip:'#aeb882',road:'#eed5a2'},
-    {id:'haunt',x:9,z:8,rx:4.9,rz:3.85,angle:.13,seed:5.8,grass:'#a4b394',lip:'#8fa091',road:'#e2c899'}
-  ];
-  const hub=islands[0], divisions=42;
+  const hub = {id:'hub',x:hubX,z:hubZ,rx:4.6,rz:3.9,scale:1,angle:.10,seed:.4,grass:'#b9c682',lip:'#a6b975',road:'#e8ca92'};
+  const islandStyles = {
+    moon:{rx:4.95,rz:3.95,angle:-.16,seed:2.3,grass:'#c6c6ad',lip:'#a7ac9d',road:'#e1cfac'},
+    palace1:{rx:5.0,rz:3.8,angle:.08,seed:3.8,grass:'#abc184',lip:'#8ca97a',road:'#ead2a3'},
+    palace2:{rx:4.9,rz:4.05,angle:.19,seed:4.9,grass:'#abc18b',lip:'#96ae7f',road:'#ebcfa4'},
+    tower:{rx:5.05,rz:3.9,angle:-.08,seed:1.2,grass:'#d1c589',lip:'#aeb882',road:'#eed5a2'},
+    haunt:{rx:4.9,rz:3.85,angle:.13,seed:5.8,grass:'#a4b394',lip:'#8fa091',road:'#e2c899'},
+    market:{rx:4.35,rz:3.28,angle:-.14,seed:3.25,grass:'#a7bf8f',lip:'#8fab85',road:'#e5d3a6'},
+    snack:{rx:4.25,rz:3.32,angle:.20,seed:4.25,grass:'#c9bc82',lip:'#b0a96d',road:'#f2cf9e'}
+  };
+  const islands = [hub, ...projects.map(({id,position:[x,z],scale=1})=>{
+    const style=islandStyles[id];
+    return {...style,id,x,z,scale,rx:style.rx*scale,rz:style.rz*scale};
+  })];
+  const islandById = Object.fromEntries(islands.map(island => [island.id,island]));
+  const divisions=42;
+  const atIsland=(i,x,z,scale=1)=>[i.x+x*i.scale,i.z+z*i.scale,scale*i.scale];
   function rim(i,a,k,y) {
     const undulation=1 + .048*Math.sin(3*a+i.seed)+.039*Math.cos(5*a-i.seed)+.022*Math.sin(8*a+i.seed*.61);
     const xx=Math.cos(a)*i.rx*k*undulation, zz=Math.sin(a)*i.rz*k*undulation;
@@ -122,6 +130,10 @@ export function makeTerrain(T, scene) {
   function cliff(i) {
     // Shelf rings widen into sandy shallows; the lowest ring sits just below the tide line.
     const rings=[[.9,.001],[.953,-.08],[.988,-.30],[1.015,-.55],[1.07,-.63],[1.105,-.82],[1.12,-.96]];
+    const lagoon=(factor)=>1.10+(factor-1.10)/Math.max(1,i.scale);
+    const bands=[[1.10,1.18,'#c7e4d6'],[1.18,1.34,'#a1d1c5'],[1.34,1.48,'#a7d6cd']];
+    // Separate the shallow bands by a small depth offset where currents meet.
+    const bandY=waterY+.012+islands.indexOf(i)*.001;
     for(let idx=0;idx<divisions;idx++) {
       const a=tau*idx/divisions,n=tau*(idx+1)/divisions;
       triangle(solids,v(i.x,.001,i.z),rim(i,n,.90,.001),rim(i,a,.90,.001),i.grass);
@@ -131,14 +143,13 @@ export function makeTerrain(T, scene) {
         quad(solids,rim(i,a,k,y),rim(i,n,k,y),rim(i,n,nk,ny),rim(i,a,nk,ny),colors[j]);
       }
       // Quiet, irregular pale bands put each island in a shallow lagoon.
-      const bands=[[1.10,1.18,'#c7e4d6'],[1.18,1.34,'#a1d1c5'],[1.34,1.48,'#a7d6cd']];
       for(const [inn,out,col] of bands)
-        quad(sea,rim(i,a,inn,waterY+.011),rim(i,n,inn,waterY+.011),rim(i,n,out,waterY+.011),rim(i,a,out,waterY+.011),col);
+        quad(sea,rim(i,a,lagoon(inn),bandY),rim(i,n,lagoon(inn),bandY),rim(i,n,lagoon(out),bandY),rim(i,a,lagoon(out),bandY),col);
     }
     arc(sea,i,.12,1.67,1.15,waterY+.026,.056,'#edf1d9');
     arc(sea,i,1.78,2.24,1.17,waterY+.026,.042,'#edf1d9');
     arc(sea,i,3.65,4.96,1.16,waterY+.026,.049,'#d9ede1');
-    arc(sea,i,5.5,6.10,1.26,waterY+.025,.032,'#d1e8db');
+    arc(sea,i,5.5,6.10,lagoon(1.26),waterY+.025,.032,'#d1e8db');
   }
   for(const i of islands) cliff(i);
 
@@ -153,8 +164,12 @@ export function makeTerrain(T, scene) {
     box(x,y+.47*scale,z,.15*scale,.065*scale,.15*scale,'#ecd0a2');
   }
   const passages=[];
-  function makeBridge(i) {
+  const routes=islands.slice(1).map(i=>{
     const dx=i.x-hub.x,dz=i.z-hub.z,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d;
+    return {i,d,ux,uz,width:2.12+.60*Math.max(0,i.scale-1)};
+  });
+  function makeBridge(route,index) {
+    const {i,d,ux,uz,width}=route;
     const adjacent=(isle,fromX,fromZ) => {
       const co=Math.cos(isle.angle),si=Math.sin(isle.angle);
       const xx=fromX*co+fromZ*si,zz=-fromX*si+fromZ*co;
@@ -162,11 +177,11 @@ export function makeTerrain(T, scene) {
     };
     const near=adjacent(hub,ux,uz)*.79, far=d-adjacent(i,-ux,-uz)*.76;
     const start=v(hub.x+ux*near,0,hub.z+uz*near),end=v(hub.x+ux*far,0,hub.z+uz*far);
-    const length=far-near,width=i.id==='palace1'?1.82:1.68,yaw=Math.atan2(ux,uz);
+    const length=far-near,yaw=Math.atan2(ux,uz),deckY=.013+index*.001;
     const point=(t,side,y) => v(hub.x+ux*t+uz*side,y,hub.z+uz*t-ux*side);
     const path=[v(hub.x,.023,hub.z),point(near-.75,.10,.023),point(near,0,.023)];
-    ribbon(markings,path,1.51,hub.road);
-    ribbon(markings,[point(far,0,.025),point(far+.9,.10,.025),point(d,-.25,.025)],1.55,i.road);
+    ribbon(markings,path,width-.29,hub.road);
+    ribbon(markings,[point(far,0,.025),point(far+.9,.10,.025),point(d,-.25,.025)],width-.29,i.road);
     passages.push({start,end,width});
     for(const s of [-1,1]) {
       const side=s*(width*.38);
@@ -176,29 +191,48 @@ export function makeTerrain(T, scene) {
     const count=Math.ceil(length/.31);
     const plankColors=['#c89a6c','#d4a775','#dfb384','#d4a878','#dfb482'];
     for(let k=0;k<count;k++) {
-      const t=near+(k+.5)*length/count, p=point(t,0,.016);
-      box(p.x,.016,p.z,width+(random()-.5)*.065,.105,length/count-.019,pick(plankColors),yaw);
+      const t=near+(k+.5)*length/count, p=point(t,0,deckY);
+      box(p.x,p.y,p.z,width+(random()-.5)*.065,.105,length/count-.019,pick(plankColors),yaw);
       if(k%3===0) {
-        const p1=point(t+.034,-width*.36,.071),p2=point(t+.034,-width*.16,.071);
+        const p1=point(t+.034,-width*.36,deckY+.055),p2=point(t+.034,-width*.16,deckY+.055);
         ribbon(markings,[p1,p2],.014,'#c29068');
       }
     }
-    const sections=Math.max(2,Math.ceil(length/1.55));
+    // Adjacent roads share the apron before their planks fan out far enough for rails.
+    let railStart=near;
+    for(const other of routes) {
+      if(other===route||ux*other.ux+uz*other.uz<=0)continue;
+      const separation=Math.max(.001,Math.abs(ux*other.uz-uz*other.ux));
+      const railRoom=((width+other.width)*.5+.16)/separation;
+      railStart=Math.max(railStart,Math.min(far-.8,railRoom));
+    }
+    const railLength=far-railStart;
+    const sections=Math.max(2,Math.ceil(railLength/1.8));
     for(const s of [-1,1]) {
       for(let k=0;k<=sections;k++) {
-        const t=near+(far-near)*k/sections, p=point(t,s*(width/2+.065),0);
+        const t=railStart+railLength*k/sections, p=point(t,s*(width/2+.065),0);
         box(p.x,-.25,p.z,.14,1.41,.14,'#926c54',yaw);
         box(p.x,.48,p.z,.17,.07,.17,'#f4daad',yaw);
         if(k===0||k===sections) box(p.x,.31,p.z,.15,.09,.15,'#eee0b3',yaw);
         if(k<sections) {
-          const n=point(t+(far-near)/sections,s*(width/2+.065),.33);
+          const n=point(t+railLength/sections,s*(width/2+.065),.33);
           const a=point(t,s*(width/2+.065),.33),m=a.clone().lerp(n,.5);m.y-=.085;
           beam(a,m,.028,'#ead2a7');beam(m,n,.028,'#ead2a7');
         }
       }
     }
   }
-  for(const i of islands.slice(1)) {courtyard(i);makeBridge(i);}
+  routes.forEach((route,index)=>{courtyard(route.i);makeBridge(route,index);});
+
+  // Put the boat ramp and harbour furniture between the two most widely separated roads.
+  const bearings=routes.map(({ux,uz})=>Math.atan2(ux,uz)).sort((a,b)=>a-b);
+  let quayAngle=0,widestGap=0;
+  for(const [index,bearing] of bearings.entries()) {
+    const next=bearings[index+1]??bearings[0]+tau;
+    if(next-bearing>widestGap){widestGap=next-bearing;quayAngle=(bearing+next)*.5;}
+  }
+  const quayCos=Math.cos(quayAngle),quaySin=Math.sin(quayAngle);
+  const atQuay=(x,z)=>[hub.x+x*quayCos+z*quaySin,hub.z-x*quaySin+z*quayCos];
 
   function pine(x,z,s,scheme) {
     piece(solids,'pole',x,.52*s,z,.112*s,1.04*s,.11*s,'#866a4f',.25);
@@ -257,7 +291,6 @@ export function makeTerrain(T, scene) {
     }
   }
   for(const i of islands)scatter(i);
-  // Harbour furniture is on the west and east shoulders, clear of the radial lanes.
   function lamp(x,z,yaw=0) {
     piece(solids,'prism',x,.073,z,.17,.14,.17,'#ac997b');
     piece(solids,'pole',x,.62,z,.054,1.04,.054,'#637d72');
@@ -265,18 +298,21 @@ export function makeTerrain(T, scene) {
     box(x,1.33,z,.19,.21,.19,'#f9e9bc',yaw);
     piece(solids,'cone',x,1.52,z,.20,.16,.20,'#668375',yaw);
   }
-  lamp(2.97,2.60);
+  lamp(...atQuay(.82,3.16),quayAngle);
   // Low quay bollards, coiled-rope wharf, and candy-striped harbour marker.
-  for(let k=0;k<10;k++) box(-.30+k*.22,-.10,4.95,.21,.13,1.05,'#cda376');
-  for(const xx of [-.35,1.72])for(const zz of [4.47,5.4])post(xx,zz,-.14,.90);
-  for(const [x,z] of [[-.52,3.91],[1.27,4.07]]) {
+  for(let k=0;k<10;k++) {
+    const [x,z]=atQuay(-.30+k*.22,3.55);
+    box(x,-.10,z,.21,.13,1.05,'#cda376',quayAngle);
+  }
+  for(const x of [-.35,1.72])for(const z of [3.07,4])post(...atQuay(x,z),-.14,.90);
+  for(const [x,z] of [[-.52,2.51],[1.27,2.67]].map(([x,z])=>atQuay(x,z))) {
     piece(solids,'prism',x,.09,z,.13,.18,.13,'#717c6c');piece(solids,'prism',x,.20,z,.19,.055,.19,'#a99877');
   }
   function stripedPole(x,z,y,s) {
     for(let k=0;k<4;k++)piece(solids,'pole',x,y+(.15+k*.29)*s,z,.095*s,.30*s,.095*s,k%2?'#f7e4bf':'#d6835c');
     piece(solids,'cone',x,y+1.28*s,z,.15*s,.23*s,.15*s,'#b36549');
   }
-  stripedPole(.74,5.29,-.08,.9);
+  stripedPole(...atQuay(.74,3.89),-.08,.9);
   // Docked wooden skiff, curved hull and contrasting loose oars.
   function skiff(x,z,yaw) {
     const pt=(xx,yy,zz)=>v(x+xx*Math.cos(yaw)+zz*Math.sin(yaw),yy,z-xx*Math.sin(yaw)+zz*Math.cos(yaw));
@@ -290,9 +326,9 @@ export function makeTerrain(T, scene) {
     for(const zz of [-.41,.31]){const p=pt(0,-.45,zz);box(p.x,p.y,p.z,.57,.055,.12,'#d7b68a',yaw);}
     beam(pt(-.25,-.38,-.62),pt(.28,-.34,.79),.047,'#dbbb91');
   }
-  skiff(.73,6.14,-1.31);
+  skiff(...atQuay(.73,4.74),quayAngle-1.31);
 
-  // Five different garden treatments tell visitors which dock they are approaching.
+  // Gardens distinguish the exhibition approaches.
   function ellipseMark(x,z,y,rx,rz,weight,col,start=0,end=tau) {
     const points=[];
     for(let j=0;j<=34;j++){
@@ -303,7 +339,7 @@ export function makeTerrain(T, scene) {
   }
   // Tiny working harbour light and painted four-point compass at the arrival plaza.
   {
-    const x=-3.33,z=1.16;
+    const [x,z]=atQuay(-.94,3.08);
     disk(markings,x,z,.023,.60,.50,'#dcc697');
     for (const [h,rad,height,c] of [[.16,.39,.30,'#d6c5a1'],[.42,.30,.24,'#c8795a'],[.64,.29,.20,'#f3dec0'],[.84,.25,.20,'#c8795a'],[1.03,.22,.18,'#f3dec0']])
       piece(solids,'prism',x,h,z,rad,height,rad,c,.3);
@@ -312,12 +348,12 @@ export function makeTerrain(T, scene) {
     for(const a of [0,2.1,4.2])piece(solids,'pole',x+Math.cos(a)*.19,1.34,z+Math.sin(a)*.19,.021,.28,.021,'#687c70');
     piece(solids,'cone',x,1.53,z,.32,.21,.32,'#a75c49',.3);
     piece(solids,'pole',x,1.69,z,.035,.16,.035,'#946551');
-    ellipseMark(0,1.4,.034,1.29,1.13,.042,'#bbac83');
+    ellipseMark(hub.x,hub.z,.034,1.29,1.13,.042,'#bbac83');
     for(let j=0;j<4;j++){
       const a=j*Math.PI/2+.22,dx=Math.cos(a),dz=Math.sin(a);
-      const center=v(0,.035,1.4),tip=v(dx*.98,.035,1.4+dz*.98);
-      triangle(markings,center,tip,v(-dz*.17,.035,1.4+dx*.17),j%2?'#eadaba':'#bcb18b');
-      triangle(markings,center,v(dz*.17,.035,1.4-dx*.17),tip,j%2?'#d6c499':'#f2e1b9');
+      const center=v(hub.x,.035,hub.z),tip=v(hub.x+dx*.98,.035,hub.z+dz*.98);
+      triangle(markings,center,tip,v(hub.x-dz*.17,.035,hub.z+dx*.17),j%2?'#eadaba':'#bcb18b');
+      triangle(markings,center,v(hub.x+dz*.17,.035,hub.z-dx*.17),tip,j%2?'#d6c499':'#f2e1b9');
     }
   }
   function courtyardLamp(x,z,s) {
@@ -327,31 +363,41 @@ export function makeTerrain(T, scene) {
     piece(solids,'prism',x,1.41*s,z,.10*s,.045*s,.10*s,'#a16b4e');
     piece(solids,'pole',x,1.08*s,z,.024*s,.12*s,.024*s,'#e4ac53');
   }
-  courtyardLamp(-2.05,-9.96,.95);courtyardLamp(2.12,-10.02,.95);
-  courtyardLamp(8.15,-3.62,.83);courtyardLamp(10.19,-2.20,.83);
+  const palace1=islandById.palace1,palace2=islandById.palace2;
+  courtyardLamp(...atIsland(palace1,-2.05,2.04,.95));
+  courtyardLamp(...atIsland(palace1,2.70,1.15,.95));
+  courtyardLamp(...atIsland(palace2,-3.05,.70,.83));
+  courtyardLamp(...atIsland(palace2,-.81,2.80,.83));
   // The courtyard pool, lotus leaves and rock garden sit beside the palace steps.
-  disk(markings,12.82,-3.18,.021,.99,.54,'#a5b59b',24);
-  disk(markings,12.82,-3.18,.026,.85,.42,'#8fb8a7',24);
+  const [poolX,poolZ,poolScale]=atIsland(palace2,1.82,1.82);
+  disk(markings,poolX,poolZ,.021,.99*poolScale,.54*poolScale,'#a5b59b',24);
+  disk(markings,poolX,poolZ,.026,.85*poolScale,.42*poolScale,'#8fb8a7',24);
   for(const [dx,dz] of [[-.38,.03],[.15,-.17],[.35,.07]]) {
-    disk(markings,12.82+dx,-3.18+dz,.031,.115,.081,'#a7bf86',10);
-    piece(solids,'leaf',12.82+dx+.035,.072,-3.18+dz,.045,.035,.045,'#e0af9d');
+    const x=poolX+dx*poolScale,z=poolZ+dz*poolScale;
+    disk(markings,x,z,.031,.115*poolScale,.081*poolScale,'#a7bf86',10);
+    piece(solids,'leaf',x+.035*poolScale,.072,z,.045*poolScale,.035*poolScale,.045*poolScale,'#e0af9d');
   }
-  for(const [x,z,r] of [[-13.55,-5.89,.46],[-13.13,-4.01,.32],[-10.84,-7.44,.55],[-9.25,-7.23,.29]]){
+  const moon=islandById.moon;
+  for(const [dx,dz,radius] of [[-2.55,-.89,.46],[-2.13,.99,.32],[.16,-2.44,.55],[1.75,-2.23,.29]]){
+    const [x,z,r]=atIsland(moon,dx,dz,radius);
     disk(markings,x,z,.019,r,r*.68,'#acb3a2',22);
     disk(markings,x+.035,z+.035,.023,r*.81,r*.47,'#c4c6af',22);
     ellipseMark(x,z,.031,r,r*.68,.033,'#e0d9bc',.09,2.62);
   }
   // Salt-tolerant pines, soft pink plum blossoms and a small flag line at the tabletop.
-  broadTree(-2.83,-13.70,1.16,true);
-  broadTree(12.92,-7.23,1.06,true);
-  pine(11.98,8.62,.79,['#5e8278','#749485','#91a997']);
-  pine(12.32,7.82,1.05,['#617e76','#719084','#8ea99a']);
-  const pennantA=v(-11.55,1.21,8.18),pennantB=v(-10.86,1.18,9.66);
-  for(const q of [pennantA,pennantB])piece(solids,'pole',q.x,.61,q.z,.05,1.21,.05,'#9e8059');
-  beam(pennantA,pennantB,.025,'#8e826a');
+  broadTree(...atIsland(palace1,-2.83,-1.70,1.16),true);
+  broadTree(...atIsland(palace2,1.92,-2.23,1.06),true);
+  const haunt=islandById.haunt,tower=islandById.tower;
+  pine(...atIsland(haunt,2.98,.62,.79),['#5e8278','#749485','#91a997']);
+  pine(...atIsland(haunt,3.32,-.18,1.05),['#617e76','#719084','#8ea99a']);
+  const [flagAX,flagAZ,flagAY]=atIsland(tower,-3.55,.18,1.21);
+  const [flagBX,flagBZ,flagBY]=atIsland(tower,-2.86,1.66,1.18);
+  const pennantA=v(flagAX,flagAY,flagAZ),pennantB=v(flagBX,flagBY,flagBZ);
+  for(const q of [pennantA,pennantB])piece(solids,'pole',q.x,q.y*.5,q.z,.05*tower.scale,q.y,.05*tower.scale,'#9e8059');
+  beam(pennantA,pennantB,.025*tower.scale,'#8e826a');
   for(let n=0;n<5;n++){
     const a=pennantA.clone().lerp(pennantB,.055+n*.18),b=pennantA.clone().lerp(pennantB,.18+n*.18);
-    const c=a.clone().lerp(b,.5);c.y-=.23;
+    const c=a.clone().lerp(b,.5);c.y-=.23*tower.scale;
     const hue=['#dc8c64','#f1c46e','#74a799'][n%3];
     triangle(solids,a,b,c,hue);triangle(solids,b,a,c,hue);
   }
@@ -380,14 +426,22 @@ export function makeTerrain(T, scene) {
     piece(solids,'pole',x,-.22,z,.049,.22,.049,'#728678');
     wave(x-.17,z+.48,1.06,.05,.035,'#dcf0df');
   }
-  buoy(-14,1.65,'#be7860');buoy(14.9,1.55,'#b96952');buoy(-1.8,8.6,'#d5955b');
+  const market=islandById.market,snack=islandById.snack;
+  const [marketBuoyX,marketBuoyZ]=atIsland(market,-5.7,.25);
+  const [snackBuoyX,snackBuoyZ]=atIsland(snack,5.8,.15);
+  buoy(marketBuoyX,marketBuoyZ,'#be7860');
+  buoy(snackBuoyX,snackBuoyZ,'#b96952');
+  buoy(...atQuay(-1.8,7.2),'#d5955b');
   function shoal(x,z,s) {
     disk(sea,x,z,waterY+.015,.96*s,.60*s,'#a2cfc3');
     piece(solids,'leaf',x,-.83+.16*s,z,.61*s,.43*s,.48*s,'#98a899',.65);
     piece(solids,'leaf',x+.60*s,-.83+.08*s,z+.17*s,.32*s,.20*s,.25*s,'#b1bba6',.42);
     wave(x+.03,z+.62*s,s*1.36,.04,.045,'#dcedde');
   }
-  shoal(-17.1,-.5,.81);shoal(15.5,7.5,.64);shoal(3.7,12.2,.53);shoal(7.2,-14.2,.57);
+  shoal(...atIsland(market,-6.4,-1.9,.81));
+  shoal(...atIsland(haunt,3.8,3.5,.64));
+  shoal(...atQuay(3.7,10.8),.53);
+  shoal(...atIsland(palace1,7.2,.7,.57));
 
   const water = new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshBasicMaterial({ color:0xaad9d1 }));
   water.name='Sea salt water';water.rotation.x=-Math.PI*.5;water.position.y=waterY;world.add(water);
@@ -413,7 +467,7 @@ export function makeTerrain(T, scene) {
   const birds=meshFor(flock,ink,'Harbour terns',false);
   world.add(birds);
   function update(t) {
-    birds.position.set(-15+Math.sin(t*.10)*.95,2.75+.19*Math.sin(t*.80),.50+.56*Math.cos(t*.16));
+    birds.position.set((hub.x+moon.x)*.58+Math.sin(t*.10)*.95,2.75+.19*Math.sin(t*.80),hub.z-.9+.56*Math.cos(t*.16));
     birds.rotation.y=.12+.20*Math.sin(t*.15);
   }
   function isDriveable(x,z) {
@@ -428,7 +482,7 @@ export function makeTerrain(T, scene) {
     for(const p of passages){
       const dx=p.end.x-p.start.x,dz=p.end.z-p.start.z;
       const f=Math.max(0,Math.min(1,((x-p.start.x)*dx+(z-p.start.z)*dz)/(dx*dx+dz*dz)));
-      if(Math.hypot(x-p.start.x-dx*f,z-p.start.z-dz*f)<p.width*.5-.07)return true;
+      if(Math.hypot(x-p.start.x-dx*f,z-p.start.z-dz*f)<p.width*.5-.34)return true;
     }
     return false;
   }

@@ -1,0 +1,295 @@
+#tower-metrics.tower-metrics {
+  --metrics-panel: #151f1b;
+  --metrics-track: #101713;
+  --metrics-text: #f8f3e7;
+  --metrics-muted: #abb7ab;
+  --metrics-line: #37473d;
+  --metrics-grid: #324238;
+  --metrics-game: #d9fa64;
+  --metrics-reference: #9eaf9d;
+  --metrics-launch: #ff9b74;
+  --metrics-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --metrics-gutter: clamp(16px, 3.8vw, 36px);
+  --metrics-plot-height: clamp(112px, 17vw, 160px);
+  min-width: 0;
+  border: 1px solid var(--metrics-line);
+  border-radius: 18px;
+  color: var(--metrics-text);
+  background: var(--metrics-panel);
+}
+
+.tower-metrics__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px var(--metrics-gutter);
+  border-bottom: 1px solid var(--metrics-line);
+  background: color-mix(in srgb, var(--metrics-panel), black 12%);
+  border-radius: 17px 17px 0 0;
+}
+
+.tower-metrics__tabs button {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  color: var(--metrics-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.tower-metrics__tabs button:hover {
+  background: #2b382c;
+  color: var(--metrics-text);
+}
+
+.tower-metrics__tabs button[aria-selected="true"] {
+  background: var(--metrics-game);
+  color: #16200f;
+}
+
+.tower-metrics__tabs button:focus-visible,
+.tower-metrics__panel:focus-visible {
+  outline: 2px solid var(--metrics-text);
+  outline-offset: 3px;
+}
+
+.tower-metrics__panel {
+  padding: clamp(18px, 3vw, 28px) var(--metrics-gutter) var(--metrics-gutter);
+  border-radius: 0 0 17px 17px;
+}
+
+.tower-metrics__panel[hidden] {
+  display: none;
+}
+
+.tower-metrics__figure,
+.tower-metrics__figure p {
+  margin: 0;
+}
+
+.tower-metrics__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: clamp(22px, 4vw, 30px);
+}
+
+.tower-metrics__metric {
+  color: var(--metrics-text);
+  font-size: clamp(1rem, 2.6vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tower-metrics__figure .tower-metrics__period {
+  margin-top: 6px;
+  color: var(--metrics-muted);
+  font: 0.75rem/1.35 var(--metrics-mono);
+}
+
+.tower-metrics__ratio {
+  display: grid;
+  gap: 5px;
+  color: var(--metrics-muted);
+  text-align: end;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.tower-metrics__ratio strong {
+  color: var(--metrics-game);
+  font: 700 clamp(1.5rem, 3.5vw, 2.125rem)/1 var(--metrics-mono);
+  letter-spacing: -0.06em;
+}
+
+.tower-metrics__runways,
+.tower-metrics__launch-days {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tower-metrics__runways {
+  gap: 17px;
+}
+
+.tower-metrics__runway-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 0.875rem;
+}
+
+.tower-metrics__runway-label strong,
+.tower-metrics__column-plot strong {
+  font: 700 clamp(0.95rem, 2vw, 1.25rem)/1 var(--metrics-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tower-metrics__track {
+  height: clamp(15px, 2.8vw, 20px);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--metrics-grid) calc(25% - 1px) 25%),
+    var(--metrics-track);
+  overflow: hidden;
+}
+
+.tower-metrics__bar {
+  --bar-color: var(--metrics-game);
+  display: block;
+  background: var(--bar-color);
+  background-image: linear-gradient(115deg, #0002, transparent);
+}
+
+.tower-metrics__bar--reference {
+  --bar-color: var(--metrics-reference);
+}
+
+.tower-metrics__bar--launch {
+  --bar-color: var(--metrics-launch);
+}
+
+.tower-metrics__track .tower-metrics__bar {
+  width: var(--bar-size);
+  height: 100%;
+  border-radius: 3px;
+  box-shadow: inset -3px 0 #fff6;
+}
+
+.tower-metrics__scale,
+.tower-metrics__vertical-scale {
+  color: var(--metrics-muted);
+  font: 0.6875rem/1 var(--metrics-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tower-metrics__scale {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+  justify-items: center;
+  margin-top: 12px;
+}
+
+.tower-metrics__scale span:first-child {
+  justify-self: start;
+}
+
+.tower-metrics__scale span:last-child {
+  justify-self: end;
+}
+
+.tower-metrics__columns {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding-top: 7px;
+}
+
+.tower-metrics__vertical-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(var(--metrics-plot-height) + 1em);
+  margin-top: -0.5em;
+  text-align: end;
+}
+
+.tower-metrics__launch-days {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tower-metrics__launch-days::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--metrics-plot-height);
+  border-bottom: 1px solid var(--metrics-line);
+  background: repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--metrics-grid) calc(25% - 1px) 25%);
+  content: "";
+}
+
+.tower-metrics__launch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.tower-metrics__column-plot {
+  order: -1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: var(--metrics-plot-height);
+}
+
+.tower-metrics__column-plot .tower-metrics__bar {
+  position: relative;
+  width: min(54%, 112px);
+  height: var(--bar-size);
+  border-radius: 5px 5px 0 0;
+  box-shadow: inset 0 3px #fff6;
+}
+
+.tower-metrics__column-plot strong {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tower-metrics__launch-label {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.tower-metrics__launch-label time {
+  font: 700 0.875rem/1 var(--metrics-mono);
+}
+
+.tower-metrics__launch-label span,
+.tower-metrics__figure .tower-metrics__note {
+  color: var(--metrics-muted);
+  font-size: 0.75rem;
+}
+
+.tower-metrics__figure .tower-metrics__note {
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 360px) {
+  .tower-metrics__caption {
+    gap: 10px;
+  }
+
+  .tower-metrics__ratio {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tower-metrics__tabs button {
+    transition: none;
+  }
+}

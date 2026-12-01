@@ -1,6 +1,9 @@
 import * as T from './lib/three.module.js';
-import {makeTerrain} from './terrain.js';
-import {makeExhibits} from './exhibits.js';
+import {makeTerrain} from './terrain.js?v=9';
+import {makeExhibits} from './exhibits.js?v=9';
+
+const hubPosition = [0,.6];
+const courtyardClearance = {palace1:3.15,palace2:3};
 
 export function createWorld({host,projects,pinMap,proximity,play,blocked,onContextLost}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,41 +14,47 @@ export function createWorld({host,projects,pinMap,proximity,play,blocked,onConte
   const scene=new T.Scene();scene.background=new T.Color('#aad9d1');
   scene.add(new T.HemisphereLight('#fff6e0','#a0bbc1',1.85));
   const sun=new T.DirectionalLight('#ffeed6',2.2);sun.position.set(-14,27,16);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-23,right:23,top:24,bottom:-24,near:1,far:75});sun.shadow.normalBias=.025;sun.shadow.bias=-.00015;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
-  const terrain=makeTerrain(T,scene), {car,update:updateExhibits}=makeExhibits(T,scene,projects);
-  const eye=new T.OrthographicCamera(-25,25,18,-18,.1,150), focus=new T.Vector3(), wanted=new T.Vector3(),offset=new T.Vector3(0,39,46);
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:28,bottom:-28,near:1,far:80});sun.shadow.normalBias=.025;sun.shadow.bias=-.00015;sun.shadow.camera.updateProjectionMatrix();scene.add(sun);
+  const terrain=makeTerrain(T,scene,projects,hubPosition), {car,update:updateExhibits}=makeExhibits(T,scene,projects);
+  const eye=new T.OrthographicCamera(-25,25,18,-18,.1,150), focus=new T.Vector3(), wanted=new T.Vector3(),offset=new T.Vector3();
   const pinWorld=new T.Vector3(), ray=new T.Raycaster(), pointer=new T.Vector2();
-  const where=projects.map(project=>({project,button:pinMap.get(project.id),pos:new T.Vector3(project.position[0],.12,project.position[1]+2.3)}));
+  const where=projects.map(({id,position:[x,z],scale=1,labelOffset=2.3})=>({
+    button:pinMap.get(id),pos:new T.Vector3(x,.12,z+labelOffset*scale),
+  }));
   const pickable=scene.children.filter(o=>o.userData.projectId);
-  const carStart=new T.Vector3(0,.075,1.4);
+  const carStart=new T.Vector3(hubPosition[0],.075,hubPosition[1]);
   car.position.copy(carStart);car.rotation.y=-.52;
   const vel=new T.Vector2(), pressed=new Set();
   const routes=projects.map(({position:[x,z]})=>{
-    const dir=new T.Vector2(x,z-carStart.z),length=dir.length();return {length,dir:dir.normalize()};
+    const dir=new T.Vector2(x-carStart.x,z-carStart.z),length=dir.length();return {length,dir:dir.normalize()};
   });
   let width=0,height=0,span=1,targetSpan=1,driving=false,nearest=null,elapsed=0,lastTime=0,dead=false,dirty=true;
   function releaseKeys(){pressed.clear();vel.set(0,0)}
   function measure(){width=host.clientWidth;height=host.clientHeight;if(!width||!height)return;gl.setSize(width,height,false);dirty=true;cameraGoal();span=targetSpan;focus.copy(wanted);placeCamera()}
   function cameraGoal(){
     const aspect=width/height, portrait=width<=760&&height>width;
+    offset.set(0,portrait?58:45,portrait?37:46);
     if(driving){
       targetSpan=portrait?16.5:Math.max(28,aspect*17.5);
       wanted.set(car.position.x,0,car.position.z-(portrait?1.2:0));
     }else if(portrait){
-      targetSpan=35.5;wanted.set(0,0,-.5-(height>600?3.2:1.2));
+      targetSpan=56;
+      const verticalOffset=height<=650?.10:.075;
+      wanted.set(1,0,1.4-verticalOffset*targetSpan/aspect);
     }else{
-      targetSpan=Math.max(48.5,aspect*23.5);wanted.set(-targetSpan*(width>760?.129:.105),0,-1.2);
+      targetSpan=Math.max(74,aspect*37.5);
+      wanted.set(-targetSpan*.128,0,height<=530?2.6:3.2);
     }
   }
   function placeCamera(){const v=span/(width/height);Object.assign(eye,{left:-span/2,right:span/2,top:v/2,bottom:-v/2});eye.updateProjectionMatrix();eye.position.copy(focus).add(offset);eye.lookAt(focus);eye.updateMatrixWorld()}
   function refreshNear(){
     let closest=null,distance=Infinity;
-    for(const p of projects){const d=Math.hypot(p.position[0]-car.position.x,p.position[1]-car.position.z);if(d<4.8&&d<distance){closest=p;distance=d}}
+    for(const p of projects){const d=Math.hypot(p.position[0]-car.position.x,p.position[1]-car.position.z);if(d<4.8*Math.sqrt(p.scale??1)&&d<distance){closest=p;distance=d}}
     if(nearest!==closest||dirty){nearest=closest;proximity(closest)}
   }
   function canRoll(x,z){
     if(!terrain.isDriveable(x,z))return false;
-    return projects.every(p=>Math.hypot(x-p.position[0],z-p.position[1])>1.95);
+    return projects.every(p=>Math.hypot(x-p.position[0],z-p.position[1])>(courtyardClearance[p.id]??2.65)*(p.scale??1));
   }
   function advance(dt){
     const x=Number(pressed.has('ArrowRight'))-Number(pressed.has('ArrowLeft'));
@@ -53,7 +62,7 @@ export function createWorld({host,projects,pinMap,proximity,play,blocked,onConte
     const mag=Math.hypot(x,z),speed=6.3,acc=1-Math.exp(-dt*(mag?8:13));
     let aimX=mag?x/mag:0,aimZ=mag?z/mag:0;
     for(const {dir,length} of routes){
-      const cx=car.position.x,cz=car.position.z-carStart.z,along=cx*dir.x+cz*dir.y;
+      const cx=car.position.x-carStart.x,cz=car.position.z-carStart.z,along=cx*dir.x+cz*dir.y;
       const side=-cx*dir.y+cz*dir.x,alignment=aimX*dir.x+aimZ*dir.y;
       if(along<1.3||along>length-2.4||Math.abs(side)>1.45||Math.abs(alignment)<.9)continue;
       const center=T.MathUtils.clamp(side*.8,-.65,.65);

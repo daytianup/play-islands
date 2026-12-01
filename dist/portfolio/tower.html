@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111715">
+  <title>这桌通天了！ · 放映群岛</title>
+  <meta name="description" content="从一次自发攀爬，到一张能冲顶、也能和朋友留下来玩的巨桌。查看五章跑酷、公共游乐区和上线表现。">
+  <link rel="icon" href="../mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio.css">
+  <link rel="stylesheet" href="case-play.css">
+  <link rel="stylesheet" href="metrics.css">
+  <script defer src="portfolio.js?v=7"></script>
+  <script defer src="metrics.js?v=7"></script>
+</head>
+<body class="case-page">
+  <a class="skip-link" href="#main">跳到内容</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="../"><img src="../mark.svg" alt="">放映群岛<span> / PLAY ISLANDS</span></a>
+      <nav aria-label="主导航"><a href="../">岛屿漫游</a><a href="./" aria-current="true">游戏作品</a></nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="case-hero" aria-labelledby="case-title">
+      <img class="case-hero-image" src="media/tower-hero.jpg" alt="" fetchpriority="high">
+      <div class="shell case-hero-inner">
+        <p class="eyebrow"><span></span>TABLETOP SKYWAY / 仔仔世界巨物跑酷</p>
+        <h1 id="case-title">这桌<br>通天了<span>！</span></h1>
+        <p class="hero-lead">从桌底爬到吊顶，<br>累了就在桌上玩。</p>
+        <div class="hero-actions"><a class="solid-button" href="#scene" data-play-tower><i class="play-icon" aria-hidden="true"></i>观看游戏实景</a><a class="outline-button" href="#results">看上线成绩</a></div>
+      </div>
+      <div class="hero-caption" aria-hidden="true">游戏内场景 / TABLETOP SKYWAY</div>
+    </section>
+
+    <div class="case-kpis shell" aria-label="上线成绩摘要">
+      <div><strong>2,982</strong><span>首日活跃 UV</span><small>2026.10.17</small></div>
+      <div><strong>467</strong><span>45 天日均活跃 UV</span><small>2026.10.17—11.30</small></div>
+      <div><strong class="accent">1.89<em>×</em></strong><span>同期平台日均活跃</span><small>同期基准 246.7</small></div>
+    </div>
+
+    <nav class="case-nav" aria-label="案例章节">
+      <div class="shell case-nav-inner">
+        <a href="#scene" aria-current="location">灵感与实景</a>
+        <a href="#design">玩法设计</a>
+        <a href="#social">桌面游乐场</a>
+        <a href="#results">上线表现</a>
+      </div>
+    </nav>
+
+    <section id="scene" class="shell case-section scene-section" aria-labelledby="scene-title">
+      <div class="scene-copy">
+        <p class="eyebrow"><span></span>从玩家行为出发</p>
+        <h2 id="scene-title">有人捡物资，<br>也有人组队爬火箭。</h2>
+        <p>在《流浪月球》里，我看到部分玩家喊朋友一起爬火箭。结合仔仔世界跑酷品类的表现，我把「一起往上爬」做成了主玩法。</p>
+      </div>
+      <figure class="scene-film">
+        <video id="scene-video" class="scene-video" controls playsinline preload="none" poster="media/tower-route.jpg" src="media/tower-scene.mp4?v=score1" aria-label="这桌通天了游戏实景航拍" data-tower-film></video>
+        <figcaption><span>游戏实景航拍</span><a href="../media/tower.mp4">观看完整放映</a></figcaption>
+      </figure>
+    </section>
+
+    <section id="design" class="case-band play-design" aria-labelledby="design-title">
+      <div class="shell case-section">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span></span>五章跑酷</p><h2 id="design-title">选路、挂绳、再出发</h2></div>
+          <p>从巨桌出发，一路爬到星光吊顶。每过一章记一次成绩，最后一跳结算总用时。</p>
+        </div>
+        <div class="play-explorer">
+          <div class="design-controls play-controls" role="group" aria-label="玩法设计选择">
+            <button id="design-route-button" type="button" data-design="route" aria-controls="design-route" aria-pressed="true"><strong>路线分岔</strong><span>直跳两块，或绕外侧四块</span></button>
+            <button id="design-safety-button" type="button" data-design="safety" aria-controls="design-safety" aria-pressed="false"><strong>安全绳</strong><span>同一条路，自己选保护</span></button>
+            <button id="design-retry-button" type="button" data-design="retry" aria-controls="design-retry" aria-pressed="false"><strong>跌落回场</strong><span>回到桌面，踏蹦床再出发</span></button>
+          </div>
+          <div class="play-stage" id="design-stage">
+            <div class="play-panel" id="design-route" role="region" aria-labelledby="design-route-button" data-play-panel="route">
+              <figure class="play-capture">
+                <div class="route-visual">
+                  <img src="media/tower-branch.jpg" alt="牛奶盒分岔的原生俯视画面。右侧威化桥落台出发，两条路线向左会合。橙色是窄近路，青绿色是宽绕路。" loading="lazy" decoding="async">
+                  <span class="route-label route-label--start" aria-hidden="true">出发</span>
+                  <span class="route-label route-label--merge" aria-hidden="true">会合</span>
+                  <span class="route-label route-label--short" aria-hidden="true">窄近路</span>
+                  <span class="route-label route-label--wide" aria-hidden="true">宽绕路</span>
+                </div>
+                <figcaption><span>第一章牛奶盒分岔</span></figcaption>
+              </figure>
+              <div class="play-panel-copy">
+                <p class="play-context">第一章 · 巨桌出发</p>
+                <h3>同一座会合台，两条路</h3>
+                <dl class="play-options">
+                  <div><dt>窄近路</dt><dd>直跳两块窄牛奶盒，再跳上会合台。落点小，路更短。</dd></div>
+                  <div><dt>宽绕路</dt><dd>转向外侧，跳过四块宽牛奶盒，再折回会合台。多跳两次，落脚更宽。</dd></div>
+                </dl>
+                <details class="capture-extra"><summary>查看游戏里的分路提示</summary><img src="media/tower-branch-player.jpg" alt="角色站在威化桥末端，游戏内提示直行窄近路、外侧宽远路，两条都可通关" loading="lazy"></details>
+              </div>
+            </div>
+            <div class="play-panel" id="design-safety" role="region" aria-labelledby="design-safety-button" data-play-panel="safety" hidden>
+              <figure class="play-capture">
+                <img src="media/tower-rope.jpg" alt="角色腰间的安全绳连到绳站，左上角已挂绳，右侧显示解开安全绳" loading="lazy" decoding="async">
+                <figcaption><span>轻松模式经过绳站，腰间自动挂绳</span></figcaption>
+              </figure>
+              <div class="play-panel-copy">
+                <p class="play-context">出发前选择模式</p>
+                <h3>同一张地图，保护由你选</h3>
+                <dl class="play-options">
+                  <div><dt>轻松</dt><dd>经过绳站自动挂绳，掉下去就拉回绳站。</dd></div>
+                  <div><dt>硬核</dt><dd>走同一条路，全程靠自己跳。</dd></div>
+                </dl>
+                <details class="capture-extra"><summary>查看游戏里的难度选择</summary><img src="media/tower-mode.jpg" alt="游戏里的轻松攀登与硬核攀登选择界面" loading="lazy"></details>
+              </div>
+            </div>
+            <div class="play-panel" id="design-retry" role="region" aria-labelledby="design-retry-button" data-play-panel="retry" hidden>
+              <figure class="play-capture">
+                <img src="media/tower-reentry.jpg" alt="角色站在桌面大厅的回程蹦床旁，游戏提示返回蹦床还有 2.4 米" loading="lazy" decoding="async">
+                <figcaption><span>循着指引找到回程蹦床</span></figcaption>
+              </figure>
+              <div class="play-panel-copy">
+                <p class="play-context">以第一章前段为例</p>
+                <h3>掉回桌面，踩蹦床接着爬</h3>
+                <p>第一章前段掉到桌上，就踩蹦床弹起来，朝青绿起台落下，再接着爬。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ol class="chapter-strip" aria-label="五个关卡章节">
+          <li><span>01</span>巨桌出发</li><li><span>02</span>倾斜书塔</li><li><span>03</span>零食工坊</li><li><span>04</span>发条玩具架</li><li><span>05</span>星光吊顶</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="social" class="social-band" aria-labelledby="social-title">
+      <div class="shell case-section">
+        <div class="social-heading">
+          <div>
+            <p class="eyebrow"><span></span>桌面大厅 · 公共游乐区</p>
+            <h2 id="social-title">同一张桌子，<br>可以冲顶，也可以<span>留下来玩。</span></h2>
+          </div>
+          <p>想冲顶就上起台，想和朋友玩会儿，就留在桌面踢球、打气球或玩街机。玩累了再去爬。</p>
+        </div>
+        <figure class="social-overview play-capture">
+          <img src="media/tower-playground.jpg" alt="巨桌大厅的公共游乐区和周边通道" loading="lazy" decoding="async">
+          <figcaption><span>桌面大厅与公共游乐区</span></figcaption>
+        </figure>
+        <div class="social-details">
+          <figure class="social-detail play-capture">
+            <img src="media/tower-social-arcade.jpg" alt="公共游乐区的粉色抓娃娃机" loading="lazy" decoding="async">
+            <figcaption>
+              <div><strong>路过就玩一局</strong><p>靠近就能抓娃娃或打地鼠。</p><details class="capture-extra"><summary>看游戏里的开始按钮</summary><img src="media/tower-arcade-entry.jpg" alt="角色靠近抓娃娃机，局内出现开始按钮，主线进度仍是第一章零段" loading="lazy"></details></div>
+            </figcaption>
+          </figure>
+          <figure class="social-detail play-capture">
+            <img src="media/tower-social-sport.jpg" alt="公共游乐区的多人跷跷板，两端各有一排座位" loading="lazy" decoding="async">
+            <figcaption>
+              <div><strong>和朋友坐跷跷板</strong><p>两边人数不一样，板就会往人多的一边歪。</p></div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="shell case-section result-section" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span></span>上线表现 / 45 天</p><h2 id="results-title">日均活跃是同期均值的 <em>1.89 倍</em>。</h2></div>
+        <p>2026.10.17—11.30<br>仔仔世界同期世界日均作为对照。</p>
+      </div>
+      <div id="tower-metrics"><p>本作日均活跃 UV 为 467，平台同期为 246.7。首日活跃 UV 为 2,982，10 月 18 日为 2,721。</p></div>
+    </section>
+
+    <div class="shell case-end"><img src="media/tower-sky.jpg" alt="" loading="lazy"><div><h2>继续逛其他作品</h2><a class="solid-button" href="./#works">回到游戏作品</a></div></div>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>放映群岛 / 游戏作品集</span><a href="../">返回岛屿漫游</a></div></footer>
+</body>
+</html>
